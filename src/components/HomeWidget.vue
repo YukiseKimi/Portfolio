@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { profile } from '../data/profile'
 import { useClock } from '../composables/useClock'
 import Glyph from './Glyph.vue'
@@ -11,6 +11,60 @@ const emit = defineEmits<{ open: [id: string] }>()
 const { time } = useClock()
 const localTime = computed(() => time(profile.timeZone))
 
+/** Gap between cells, in px. Shared with the CSS below via a custom property. */
+const GAP = 2
+
+const graphEl = ref<HTMLElement | null>(null)
+const cell = ref(0)
+const maxColumns = ref(0)
+
+/**
+ * Every day the data file offers, capped by `windowDays`. Cut on a whole-week
+ * boundary: the calendar starts on a Sunday, so slicing at a multiple of seven
+ * keeps each column one Sun-Sat week and each row a weekday.
+ */
+const available = computed(() => {
+  const all =
+    props.widget.kind === 'stat' && props.widget.contributions?.length
+      ? props.widget.contributions
+      : []
+  const cap = props.widget.kind === 'stat' ? props.widget.windowDays : undefined
+  return cap && cap < all.length
+    ? all.slice(Math.max(0, Math.floor((all.length - cap) / 7) * 7))
+    : all
+})
+
+/**
+ * Cells are square, like GitHub's, so their size is set by the height: seven
+ * rows have to fit whatever vertical space the heading leaves. How many weeks
+ * fit across then follows from that size rather than being fixed, which is
+ * what lets the grid fill the tile at any widget size instead of leaving a
+ * band of empty space or squashing the days into streaks.
+ */
+function measure() {
+  const el = graphEl.value
+  if (!el) return
+  const { width, height } = el.getBoundingClientRect()
+  const size = (height - 6 * GAP) / 7
+  if (size <= 0 || width <= 0) {
+    cell.value = 0
+    maxColumns.value = 0
+    return
+  }
+  cell.value = size
+  maxColumns.value = Math.max(1, Math.floor((width + GAP) / (size + GAP)))
+}
+
+let observer: ResizeObserver | null = null
+
+onMounted(() => {
+  measure()
+  observer = new ResizeObserver(measure)
+  if (graphEl.value) observer.observe(graphEl.value)
+})
+
+onUnmounted(() => observer?.disconnect())
+
 /**
  * The contribution grid, built strictly from the per-day data in the data file.
  * There is deliberately no fallback pattern: with no data this is empty and the
@@ -18,24 +72,21 @@ const localTime = computed(() => time(profile.timeZone))
  * was not actually recorded.
  */
 const graph = computed(() => {
-  const all =
-    props.widget.kind === 'stat' && props.widget.contributions?.length
-      ? props.widget.contributions
-      : []
+  const all = available.value
+  if (!all.length) return []
 
-  // Trim on a whole-week boundary. The calendar starts on a Sunday, so cutting
-  // at a multiple of seven keeps every column one Sun-Sat week and the rows
-  // aligned to weekdays; an arbitrary cut would rotate the grid.
-  const window = props.widget.kind === 'stat' ? props.widget.windowDays : undefined
-  const days =
-    window && window < all.length
-      ? all.slice(Math.max(0, Math.floor((all.length - window) / 7) * 7))
-      : all
+  // Keep the most recent weeks that fit. Rounding the start up to a multiple
+  // of seven preserves the weekday rows and guarantees the result is never
+  // wider than the space measured.
+  const start = maxColumns.value
+    ? Math.max(0, Math.ceil((all.length - maxColumns.value * 7) / 7) * 7)
+    : 0
+  const shown = all.slice(start)
 
-  const max = days.reduce((hi, day) => Math.max(hi, day.count), 0)
-  return days.map((day) => ({
+  const max = shown.reduce((hi, day) => Math.max(hi, day.count), 0)
+  return shown.map((day) => ({
     ...day,
-    // Five shades, scaled to the busiest day in the supplied range.
+    // Five shades, scaled to the busiest day in the range shown.
     level: max === 0 ? 0 : Math.min(4, Math.ceil((day.count / max) * 4)),
   }))
 })
@@ -85,12 +136,16 @@ const caption = computed(() => {
       </div>
     </template>
 
-    <template v-else-if="graph.length">
+    <template v-else-if="available.length">
       <div class="stat">
         <strong>{{ groupedNumber.format(total) }}</strong>
         <span>{{ caption }}</span>
       </div>
-      <div class="graph">
+      <div
+        ref="graphEl"
+        class="graph"
+        :style="{ '--cell': `${cell}px`, '--gap': `${GAP}px` }"
+      >
         <span
           v-for="day in graph"
           :key="day.date"
@@ -201,6 +256,8 @@ const caption = computed(() => {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.stat { flex: none; }
+
 .stat strong {
   display: block;
   font-size: 27px;
@@ -211,24 +268,24 @@ const caption = computed(() => {
 .stat span { font-size: 11px; color: var(--text-dim); }
 
 /*
- * Columns are driven by the number of weeks shown, and each cell is square
- * via aspect-ratio, so the grid takes exactly the height its width implies.
- * The previous version fixed the height at 52% and stretched the rows, which
- * made every day a tall thin streak rather than a square — and a 3px gap
- * between 26 columns ate more width than the cells themselves had.
+ * Square cells, sized from the height so seven rows exactly fill the space the
+ * heading leaves; the script decides how many weeks fit across. Anchored right
+ * so the most recent week is flush with the edge, as GitHub's calendar is.
  */
 .graph {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-rows: repeat(7, auto);
+  grid-template-rows: repeat(7, var(--cell, 8px));
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 1px;
-  align-content: end;
+  grid-auto-columns: var(--cell, 8px);
+  gap: var(--gap, 2px);
+  justify-content: end;
+  align-content: center;
 }
 
 .graph span {
-  aspect-ratio: 1;
-  border-radius: 1px;
+  border-radius: 2px;
   background: rgba(255, 255, 255, 0.07);
 }
 .graph span[data-level='1'] { background: #0e4429; }

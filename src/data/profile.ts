@@ -49,8 +49,9 @@ export const widgets: Widget[] = [
     // its headline figure, so the number and the graph cannot disagree, and
     // with the import removed it shows a plain link instead of any statistic.
     contributions,
-    // ~26 weeks. A full year is legible on the iPad but not on the phone.
-    windowDays: 182,
+    // Three months. An upper bound, not an exact count: the widget shows the
+    // most recent whole weeks that fit at a readable square size.
+    windowDays: 91,
   },
 ]
 
