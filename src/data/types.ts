@@ -8,6 +8,8 @@ export interface Profile {
   initials: string
   avatar: string
   location: string
+  /** GitHub login. Used by scripts/sync-github-contributions.mjs. */
+  githubUser: string
   timeZone: string
   openToWork: boolean
   lockScreenNote: string
@@ -38,11 +40,19 @@ export type Widget =
       /**
        * Real, per-day contribution data. The widget draws a contribution grid
        * only when this is present, and the headline figure is the sum of
-       * `count` over these days - never a number typed by hand. Populate it
-       * with `scripts/fetch-github-contributions.mjs`, or by hand. Leave it
-       * out and the widget shows a plain link instead of any statistic.
+       * `count` over these days - never a number typed by hand. Generate it
+       * with `npm run sync:github`, which writes contributions.generated.ts.
+       * Leave it out and the widget shows a plain link instead of any statistic.
        */
       contributions?: ContributionDay[]
+      /**
+       * Show only the most recent N days of `contributions`. A full year is
+       * ~53 columns in a tile this size, which is too fine to read; ~26 weeks
+       * gives each day roughly twice the width. The headline figure and the
+       * caption follow the window, so the number always describes exactly the
+       * days drawn. Omit to show everything.
+       */
+      windowDays?: number
       /**
        * Optional caption under the total. Defaults to an honest description of
        * how many days of data are shown. Only rendered with `contributions`.

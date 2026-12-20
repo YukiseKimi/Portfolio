@@ -18,10 +18,20 @@ const localTime = computed(() => time(profile.timeZone))
  * was not actually recorded.
  */
 const graph = computed(() => {
-  const days =
+  const all =
     props.widget.kind === 'stat' && props.widget.contributions?.length
       ? props.widget.contributions
       : []
+
+  // Trim on a whole-week boundary. The calendar starts on a Sunday, so cutting
+  // at a multiple of seven keeps every column one Sun-Sat week and the rows
+  // aligned to weekdays; an arbitrary cut would rotate the grid.
+  const window = props.widget.kind === 'stat' ? props.widget.windowDays : undefined
+  const days =
+    window && window < all.length
+      ? all.slice(Math.max(0, Math.floor((all.length - window) / 7) * 7))
+      : all
+
   const max = days.reduce((hi, day) => Math.max(hi, day.count), 0)
   return days.map((day) => ({
     ...day,
@@ -80,8 +90,7 @@ const caption = computed(() => {
         <strong>{{ groupedNumber.format(total) }}</strong>
         <span>{{ caption }}</span>
       </div>
-      <!-- A full year is ~53 columns, so tighten the gap once the range is long. -->
-      <div class="graph" :style="{ gap: graph.length > 180 ? '1px' : '2px' }">
+      <div class="graph">
         <span
           v-for="day in graph"
           :key="day.date"
@@ -201,15 +210,27 @@ const caption = computed(() => {
 
 .stat span { font-size: 11px; color: var(--text-dim); }
 
+/*
+ * Columns are driven by the number of weeks shown, and each cell is square
+ * via aspect-ratio, so the grid takes exactly the height its width implies.
+ * The previous version fixed the height at 52% and stretched the rows, which
+ * made every day a tall thin streak rather than a square — and a 3px gap
+ * between 26 columns ate more width than the cells themselves had.
+ */
 .graph {
   display: grid;
-  grid-template-rows: repeat(7, 1fr);
+  grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
-  gap: 2px;
-  height: 52%;
+  grid-auto-columns: 1fr;
+  gap: 1px;
+  align-content: end;
 }
 
-.graph span { border-radius: 1.5px; background: rgba(255, 255, 255, 0.07); }
+.graph span {
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
 .graph span[data-level='1'] { background: #0e4429; }
 .graph span[data-level='2'] { background: #006d32; }
 .graph span[data-level='3'] { background: #26a641; }

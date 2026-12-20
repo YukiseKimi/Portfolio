@@ -6,6 +6,7 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+import { contributions } from './contributions.generated'
 import type { DockItem, HomePage, Profile, Section, Widget } from './types'
 
 /* ── 1. Who you are ─────────────────────────────────────────── */
@@ -17,6 +18,7 @@ export const profile: Profile = {
   // Drop a square photo in /public and set e.g. avatar: '/avatar.jpg'
   avatar: '',
   location: 'Tokyo',
+  githubUser: 'YukiseKimi',
   // IANA time zone — used for the live clock in the About widget.
   timeZone: 'Asia/Tokyo',
   openToWork: true,
@@ -29,7 +31,7 @@ export const profile: Profile = {
 export const dock: DockItem[] = [
   { label: 'Call', icon: 'phone', tint: 'green', href: 'tel:+810000000000' },
   { label: 'Email', icon: 'mail', tint: 'blue', href: 'mailto:you@example.com' },
-  { label: 'GitHub', icon: 'github', tint: 'slate', href: 'https://github.com/yourname' },
+  { label: 'GitHub', icon: 'github', tint: 'slate', href: 'https://github.com/YukiseKimi' },
   { label: 'LinkedIn', icon: 'linkedin', tint: 'indigo', href: 'https://linkedin.com/in/yourname' },
 ]
 
@@ -41,28 +43,14 @@ export const widgets: Widget[] = [
     id: 'stats',
     kind: 'stat',
     label: 'GitHub',
-    href: 'https://github.com/yourname',
-    // No figures here on purpose. A CV must not show numbers you have not
-    // measured, so with no `contributions` data below the widget shows the
-    // GitHub mark and a "View my GitHub" link - no count, no graph.
-    //
-    // To show a REAL contribution graph, add your own per-day data, oldest
-    // day first. The headline number is the sum of these counts, so it always
-    // matches the graph:
-    //
-    //   contributions: [
-    //     { date: '2026-01-01', count: 3 },
-    //     { date: '2026-01-02', count: 0 },
-    //     // ... one entry per day
-    //   ],
-    //
-    // To pull it from GitHub instead of typing it, make a personal access
-    // token (no scopes needed for public contributions), then run:
-    //
-    //   GITHUB_TOKEN=... GITHUB_USER=yourname \
-    //     node scripts/fetch-github-contributions.mjs >> src/data/profile.ts
-    //
-    // and move the printed `contributions: [...]` array in here.
+    href: 'https://github.com/YukiseKimi',
+    // Real, measured data — regenerate it with `npm run sync:github`, which
+    // reads GitHub's own contribution calendar. The widget sums these days for
+    // its headline figure, so the number and the graph cannot disagree, and
+    // with the import removed it shows a plain link instead of any statistic.
+    contributions,
+    // ~26 weeks. A full year is legible on the iPad but not on the phone.
+    windowDays: 182,
   },
 ]
 
@@ -236,7 +224,7 @@ export const sections: Section[] = [
     type: 'links',
     isFolder: true,
     items: [
-      { label: 'GitHub', href: 'https://github.com/yourname', icon: 'github', tint: 'slate' },
+      { label: 'GitHub', href: 'https://github.com/YukiseKimi', icon: 'github', tint: 'slate' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/yourname', icon: 'linkedin', tint: 'indigo' },
       { label: 'Email', href: 'mailto:you@example.com', icon: 'mail', tint: 'blue' },
       { label: 'Website', href: 'https://example.com', icon: 'globe', tint: 'cyan' },

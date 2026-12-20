@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
+    "sync:github": "node scripts/sync-github-contributions.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
