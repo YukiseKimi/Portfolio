@@ -20,11 +20,14 @@ import {
  * Absolute URL the site is served from. Crawlers do not resolve
  * relative `og:url` / `og:image`, so this has to be spelled out.
  *
- * GitHub Pages for `YukiseKimi/Portfolio` serves from
- * `https://yukisekimi.github.io/Portfolio`. Change it to your own
- * domain (e.g. `https://cv.example.com`) if you use one.
+ * This account has a custom Pages domain, so the project site is served
+ * from `https://mannychau.com/Portfolio` rather than from
+ * `yukisekimi.github.io`. Check it against the `html_url` that
+ * `gh api repos/<owner>/<repo>/pages` reports before changing it: a
+ * canonical URL pointing at a host that does not serve the site tells
+ * search engines to index an address that 404s.
  */
-const SITE_URL = 'https://yukisekimi.github.io/Portfolio'
+const SITE_URL = 'https://mannychau.com/Portfolio'
 
 /**
  * File used for the link-preview thumbnail, served from the site
