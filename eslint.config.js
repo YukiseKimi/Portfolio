@@ -26,6 +26,20 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
 
   {
+    // Files under scripts/ are Node programs, not browser code: they use
+    // process, console and the node: builtins. Without this they trip no-undef,
+    // which reads as a defect in the script when it is really a config gap.
+    name: 'app/node-scripts',
+    files: ['scripts/**/*.{js,mjs,ts}', '*.config.{js,ts}', 'vitest.config.ts'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly', fetch: 'readonly' },
+    },
+    rules: {
+      'no-console': 'off',
+    },
+  },
+
+  {
     name: 'app/rules',
     rules: {
       // Multi-word component names are the Vue convention, but every component

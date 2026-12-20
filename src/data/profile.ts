@@ -170,7 +170,7 @@ export const sections: Section[] = [
     ],
     // public/cv.pdf is only a placeholder: it says so when you open it.
     // Replace that file with your real CV before you publish this site.
-    actions: [{ label: 'Download CV (PDF)', href: '/cv.pdf' }],
+    actions: [{ label: 'Download CV (PDF)', href: './cv.pdf' }],
   },
   {
     id: 'projects',
@@ -241,7 +241,7 @@ export const sections: Section[] = [
       { label: 'Email', href: 'mailto:you@example.com', icon: 'mail', tint: 'blue' },
       { label: 'Website', href: 'https://example.com', icon: 'globe', tint: 'cyan' },
       { label: 'Writing', href: 'https://example.com/blog', icon: 'pen', tint: 'rose' },
-      { label: 'Résumé', href: '/cv.pdf', icon: 'document', tint: 'violet' },
+      { label: 'Résumé', href: './cv.pdf', icon: 'document', tint: 'violet' },
     ],
   },
 ]

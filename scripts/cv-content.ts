@@ -266,14 +266,21 @@ function header(): string {
         .map((d) => `<li>${link(d.label, d.href)}</li>`)
         .join('\n        ')}\n      </ul>`
     : ''
+  // Mirrors HomeWidget.vue: a figure appears only when real per-day data backs
+  // it, and it is the sum of that data. With no data, the link alone — the
+  // static page must not claim a statistic the component refuses to show.
+  const grouped = new Intl.NumberFormat('en-US')
   const highlights = widgets
     .filter((w): w is Extract<typeof w, { kind: 'stat' }> => w.kind === 'stat')
-    .map(
-      (w) =>
-        `<li><strong>${esc(w.value)}</strong> ${esc(w.caption)}${
-          w.href ? ` — ${link(w.label, w.href)}` : ` (${esc(w.label)})`
-        }</li>`,
-    )
+    .map((w) => {
+      const days = w.contributions ?? []
+      const label = w.href ? link(w.label, w.href) : esc(w.label)
+      if (!days.length) return `<li>${label}</li>`
+      const total = days.reduce((sum, day) => sum + day.count, 0)
+      const caption =
+        w.caption ?? `contributions, ${days.length} ${days.length === 1 ? 'day' : 'days'}`
+      return `<li><strong>${esc(grouped.format(total))}</strong> ${esc(caption)} — ${label}</li>`
+    })
     .join('\n        ')
 
   return (

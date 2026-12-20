@@ -48,13 +48,6 @@ export type Widget =
        * how many days of data are shown. Only rendered with `contributions`.
        */
       caption?: string
-      /**
-       * @deprecated Unused. A figure typed in by hand cannot be checked
-       * against anything, so the widget ignores it and derives the headline
-       * number from `contributions`. Kept only so older data files still
-       * type-check; delete it from your data file.
-       */
-      value?: string
     }
 
 export interface TimelineItem {

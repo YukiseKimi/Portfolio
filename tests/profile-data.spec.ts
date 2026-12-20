@@ -229,9 +229,12 @@ describe('widgets', () => {
       }
       // Deliberately no assertion on a stat widget's `value`: that field is
       // optional, because real contribution data may supply the number instead.
-      // `?? ''` keeps this compiling if `caption` is made optional too.
-      if (widget.kind === 'stat' && !(widget.caption ?? '').trim()) {
-        problems.push(`widget '${widget.id}' has an empty caption, so the stat reads as a bare number`)
+      // A stat widget's caption is optional and derived: HomeWidget.vue builds
+      // it from the contribution data so the words always match the figure, and
+      // renders no statistic at all when there is no data. Only reject a
+      // caption that is present but blank, which would render as a bare number.
+      if (widget.kind === 'stat' && widget.caption !== undefined && !widget.caption.trim()) {
+        problems.push(`widget '${widget.id}' has a blank caption, so the stat reads as a bare number`)
       }
     }
 
@@ -258,6 +261,11 @@ describe('hrefs', () => {
     { label: 'tel: number', matches: (href) => /^tel:\+?[0-9\s().-]{4,}$/.test(href) },
     // Root-relative, but not protocol-relative: '//evil.com' is a different host.
     { label: 'root-relative path', matches: (href) => /^\/(?!\/)\S*$/.test(href) },
+  // './file' resolves against the deployed base, so it survives being served
+  // from a repo sub-path such as /Portfolio/ — where a root-relative '/file'
+  // would 404. Bare 'file' is still rejected: it resolves against the current
+  // page, which changes as you navigate.
+  { label: 'explicitly relative path', matches: (href) => /^\.\/\S+$/.test(href) },
   ]
 
   it('are non-empty', () => {
@@ -272,7 +280,7 @@ describe('hrefs', () => {
     expectNoProblems(problems, `${PROFILE} (hrefs)`)
   })
 
-  it('are an absolute URL, a mailto:/tel: URI, or a root-relative path', () => {
+  it('are an absolute URL, a mailto:/tel: URI, or a relative path', () => {
     const problems = hrefUsages()
       .filter((usage) => usage.value.trim() !== '')
       .filter((usage) => !SHAPES.some((shape) => shape.matches(usage.value)))
