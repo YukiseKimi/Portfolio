@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { profile } from '../data/profile'
 import { useClock } from '../composables/useClock'
+import Glyph from './Glyph.vue'
 import type { Widget } from '../data/types'
 
 const props = defineProps<{ widget: Widget }>()
@@ -10,10 +11,36 @@ const emit = defineEmits<{ open: [id: string] }>()
 const { time } = useClock()
 const localTime = computed(() => time(profile.timeZone))
 
-/** A deterministic contribution-graph pattern, so it never flickers on re-render. */
-const cells = Array.from({ length: 7 * 17 }, (_, i) => {
-  const n = Math.sin(i * 12.9898) * 43758.5453
-  return Math.floor((n - Math.floor(n)) * 5)
+/**
+ * The contribution grid, built strictly from the per-day data in the data file.
+ * There is deliberately no fallback pattern: with no data this is empty and the
+ * widget falls back to a plain link, so the graph can never imply activity that
+ * was not actually recorded.
+ */
+const graph = computed(() => {
+  const days =
+    props.widget.kind === 'stat' && props.widget.contributions?.length
+      ? props.widget.contributions
+      : []
+  const max = days.reduce((hi, day) => Math.max(hi, day.count), 0)
+  return days.map((day) => ({
+    ...day,
+    // Five shades, scaled to the busiest day in the supplied range.
+    level: max === 0 ? 0 : Math.min(4, Math.ceil((day.count / max) * 4)),
+  }))
+})
+
+/** The headline figure: the sum of the supplied days, so it always matches the grid. */
+const total = computed(() => graph.value.reduce((sum, day) => sum + day.count, 0))
+
+// A fixed locale, so pre-rendered HTML and the browser format the number the
+// same way and hydration does not mismatch.
+const groupedNumber = new Intl.NumberFormat('en-US')
+
+const caption = computed(() => {
+  if (props.widget.kind === 'stat' && props.widget.caption) return props.widget.caption
+  const days = graph.value.length
+  return `contributions, ${days} ${days === 1 ? 'day' : 'days'}`
 })
 </script>
 
@@ -21,6 +48,7 @@ const cells = Array.from({ length: 7 * 17 }, (_, i) => {
   <component
     :is="props.widget.kind === 'stat' && props.widget.href ? 'a' : 'button'"
     class="widget"
+    :class="props.widget.kind === 'stat' ? 'is-stat' : 'is-profile'"
     :href="props.widget.kind === 'stat' ? props.widget.href : undefined"
     target="_blank"
     rel="noreferrer"
@@ -47,13 +75,30 @@ const cells = Array.from({ length: 7 * 17 }, (_, i) => {
       </div>
     </template>
 
-    <template v-else>
+    <template v-else-if="graph.length">
       <div class="stat">
-        <strong>{{ props.widget.value }}</strong>
-        <span>{{ props.widget.caption }}</span>
+        <strong>{{ groupedNumber.format(total) }}</strong>
+        <span>{{ caption }}</span>
       </div>
-      <div class="graph">
-        <span v-for="(level, i) in cells" :key="i" :data-level="level" />
+      <!-- A full year is ~53 columns, so tighten the gap once the range is long. -->
+      <div class="graph" :style="{ gap: graph.length > 180 ? '1px' : '2px' }">
+        <span
+          v-for="day in graph"
+          :key="day.date"
+          :data-level="day.level"
+          :title="`${day.date}: ${day.count}`"
+        />
+      </div>
+    </template>
+
+    <!-- No per-day data supplied, so nothing is claimed: mark plus a link, no figures. -->
+    <template v-else>
+      <div class="mark"><Glyph name="github" :size="30" /></div>
+      <div class="bottom">
+        <strong class="name">{{ props.widget.label }}</strong>
+        <span v-if="props.widget.href" class="cta">
+          View my GitHub<Glyph name="arrowUpRight" :size="13" />
+        </span>
       </div>
     </template>
   </component>
@@ -131,8 +176,20 @@ const cells = Array.from({ length: 7 * 17 }, (_, i) => {
 }
 
 /* Stat widget */
-.widget:has(.graph) {
+.widget.is-stat {
   background: linear-gradient(165deg, rgba(24, 26, 34, 0.9), rgba(14, 15, 20, 0.92));
+}
+
+.mark { color: rgba(255, 255, 255, 0.92); }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .stat strong {

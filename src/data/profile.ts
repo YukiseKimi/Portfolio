@@ -41,9 +41,28 @@ export const widgets: Widget[] = [
     id: 'stats',
     kind: 'stat',
     label: 'GitHub',
-    value: '1,284',
-    caption: 'contributions in a year',
     href: 'https://github.com/yourname',
+    // No figures here on purpose. A CV must not show numbers you have not
+    // measured, so with no `contributions` data below the widget shows the
+    // GitHub mark and a "View my GitHub" link - no count, no graph.
+    //
+    // To show a REAL contribution graph, add your own per-day data, oldest
+    // day first. The headline number is the sum of these counts, so it always
+    // matches the graph:
+    //
+    //   contributions: [
+    //     { date: '2026-01-01', count: 3 },
+    //     { date: '2026-01-02', count: 0 },
+    //     // ... one entry per day
+    //   ],
+    //
+    // To pull it from GitHub instead of typing it, make a personal access
+    // token (no scopes needed for public contributions), then run:
+    //
+    //   GITHUB_TOKEN=... GITHUB_USER=yourname \
+    //     node scripts/fetch-github-contributions.mjs >> src/data/profile.ts
+    //
+    // and move the printed `contributions: [...]` array in here.
   },
 ]
 
@@ -149,6 +168,8 @@ export const sections: Section[] = [
     body: [
       'Prefer paper? Grab the PDF — it is the same story, one page, printer-friendly.',
     ],
+    // public/cv.pdf is only a placeholder: it says so when you open it.
+    // Replace that file with your real CV before you publish this site.
     actions: [{ label: 'Download CV (PDF)', href: '/cv.pdf' }],
   },
   {

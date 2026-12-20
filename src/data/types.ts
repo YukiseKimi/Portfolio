@@ -20,9 +20,42 @@ export interface DockItem {
   href: string
 }
 
+/** One day of real contribution data, exactly as GitHub reported it. */
+export interface ContributionDay {
+  /** Calendar date in ISO form, e.g. '2026-03-14'. */
+  date: string
+  /** How many contributions GitHub counted on that date. */
+  count: number
+}
+
 export type Widget =
   | { id: string; kind: 'profile'; label: string; opens: string }
-  | { id: string; kind: 'stat'; label: string; value: string; caption: string; href?: string }
+  | {
+      id: string
+      kind: 'stat'
+      label: string
+      href?: string
+      /**
+       * Real, per-day contribution data. The widget draws a contribution grid
+       * only when this is present, and the headline figure is the sum of
+       * `count` over these days - never a number typed by hand. Populate it
+       * with `scripts/fetch-github-contributions.mjs`, or by hand. Leave it
+       * out and the widget shows a plain link instead of any statistic.
+       */
+      contributions?: ContributionDay[]
+      /**
+       * Optional caption under the total. Defaults to an honest description of
+       * how many days of data are shown. Only rendered with `contributions`.
+       */
+      caption?: string
+      /**
+       * @deprecated Unused. A figure typed in by hand cannot be checked
+       * against anything, so the widget ignores it and derives the headline
+       * number from `contributions`. Kept only so older data files still
+       * type-check; delete it from your data file.
+       */
+      value?: string
+    }
 
 export interface TimelineItem {
   title: string
