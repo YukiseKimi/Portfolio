@@ -3,10 +3,73 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Portfolio and CV of Your Name, presented as an iOS home screen." />
+    <!--
+      The title, the description and the meta placeholder below are
+      all rewritten at build time from `src/data/profile.ts` by the
+      `portfolio-static-cv` plugin in vite.config.ts. The values
+      written here are only what you see if that plugin is removed.
+      Do not repeat the placeholder's text in a comment: HTML
+      comments do not nest, and the plugin replaces the first match.
+    -->
+    <meta name="description" content="Portfolio and CV, presented as an iOS home screen." />
+    <!--%meta%-->
     <meta name="theme-color" content="#0b0b12" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236b8cff'/></svg>" />
-    <title>Your Name — Portfolio</title>
+    <title>Portfolio</title>
+
+    <!--
+      Progressive enhancement: the plugin renders the full CV inside
+      #app so crawlers and no-JS visitors get real content. This line
+      runs before the body is parsed, so visitors *with* JavaScript
+      never see the fallback flash before Vue mounts and clears #app.
+    -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+    <style>
+      .js #static-cv { display: none; }
+      /* Readable defaults for the no-JS / crawler view. The app's own
+         stylesheet (loaded from main.ts) never sees these elements. */
+      #static-cv {
+        margin: 0 auto;
+        padding: 3rem 1.25rem 5rem;
+        max-width: 46rem;
+        line-height: 1.6;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      }
+      #static-cv h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.25rem; }
+      #static-cv h2 {
+        font-size: 1.25rem;
+        margin: 2.75rem 0 0.25rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(128, 128, 128, 0.35);
+      }
+      #static-cv h3 { font-size: 1rem; margin: 1.5rem 0 0.2rem; }
+      #static-cv .cv-subtitle,
+      #static-cv .cv-meta,
+      #static-cv .cv-tags,
+      #static-cv .cv-footer { opacity: 0.68; }
+      #static-cv ul,
+      #static-cv ol,
+      #static-cv dl { margin: 0.6rem 0; padding-left: 1.2rem; }
+      #static-cv .cv-links,
+      #static-cv .cv-actions,
+      #static-cv .cv-highlights,
+      #static-cv .cv-chips,
+      #static-cv .cv-cards,
+      #static-cv .cv-timeline { list-style: none; padding-left: 0; }
+      #static-cv .cv-links li,
+      #static-cv .cv-chips li { display: inline-block; margin: 0 0.75rem 0.35rem 0; }
+      #static-cv .cv-timeline li,
+      #static-cv .cv-cards li { margin-bottom: 1.5rem; }
+      #static-cv .cv-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; padding-left: 0; }
+      #static-cv .cv-facts dd { margin: 0; }
+      #static-cv .cv-tags span::after { content: ' · '; }
+      #static-cv .cv-tags span:last-child::after { content: ''; }
+      #static-cv .cv-quote { margin: 1.25rem 0; padding-left: 1rem; border-left: 3px solid rgba(128, 128, 128, 0.35); }
+      #static-cv .cv-quote blockquote { margin: 0; }
+      #static-cv .cv-footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(128, 128, 128, 0.35); font-size: 0.9rem; }
+    </style>
   </head>
   <body>
     <div id="app"></div>

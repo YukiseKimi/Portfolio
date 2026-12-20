@@ -1,0 +1,78 @@
+# Build the portfolio and publish it to GitHub Pages.
+#
+# One-time setup in the repository (github.com/YukiseKimi/Portfolio):
+#   Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Nothing else to configure; no deploy key, no gh-pages branch.
+#
+# ── About `base` in vite.config.ts ───────────────────────────────
+# GitHub Pages serves this repo from a sub-path:
+#   https://yukisekimi.github.io/Portfolio/
+# `vite.config.ts` currently sets `base: './'`, which emits relative
+# asset URLs and therefore works both from that sub-path and from a
+# custom domain — leave it as it is.
+# Only if you switch to absolute asset URLs (for example because you
+# add client-side routing, a service worker or a web-app manifest,
+# none of which resolve against the document) must `base` become
+# '/Portfolio/' for the sub-path, or '/' for a custom domain.
+# Also update SITE_URL in vite.config.ts so the Open Graph tags point
+# at wherever the site really lives.
+# ─────────────────────────────────────────────────────────────────
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Lets you re-run a deployment by hand from the Actions tab.
+  workflow_dispatch:
+
+# The deploy job needs to read the repo, mint an OIDC token for the
+# Pages deployment, and write the Pages site itself.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deployments race. In-progress runs are allowed to
+# finish so a half-uploaded artifact is never published.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload dist/ as the Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
