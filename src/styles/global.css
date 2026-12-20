@@ -1,0 +1,61 @@
+:root {
+  /* Icon tints — each is a two-stop gradient. */
+  --t-blue: linear-gradient(170deg, #5aa9ff, #2f6bff);
+  --t-indigo: linear-gradient(170deg, #8a7bff, #4b45d6);
+  --t-violet: linear-gradient(170deg, #c08cff, #7b45e0);
+  --t-green: linear-gradient(170deg, #5fd48a, #1f9c56);
+  --t-orange: linear-gradient(170deg, #ffa95f, #f26b21);
+  --t-amber: linear-gradient(170deg, #ffc85f, #f09616);
+  --t-yellow: linear-gradient(170deg, #ffe169, #f5b50a);
+  --t-rose: linear-gradient(170deg, #ff8fa8, #e03f68);
+  --t-cyan: linear-gradient(170deg, #67dcf0, #1f9fc4);
+  --t-slate: linear-gradient(170deg, #8893a8, #4a5366);
+
+  --glass: rgba(255, 255, 255, 0.12);
+  --glass-strong: rgba(28, 28, 38, 0.72);
+  --hairline: rgba(255, 255, 255, 0.14);
+  --text: #f5f6fa;
+  --text-dim: rgba(245, 246, 250, 0.62);
+  --radius-icon: 23%;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #0a0a10;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    'Helvetica Neue', Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body { overscroll-behavior: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid #8ab4ff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar { width: 0; height: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
