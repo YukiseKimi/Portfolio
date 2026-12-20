@@ -128,6 +128,9 @@ function guard(event: MouseEvent) {
   /* Clear the status bar, which floats above this layer. */
   padding-top: var(--top-pad, 46px);
   padding-bottom: 16px;
+  /* Horizontal gestures belong to the page swipe below, not to the browser's
+     own scroll or back-navigation; vertical panning is left alone. */
+  touch-action: pan-y;
 }
 
 .viewport { flex: 1; overflow: hidden; }

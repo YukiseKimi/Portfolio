@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import Glyph from './Glyph.vue'
+import { useFocusTrap } from '../composables/useFocusTrap'
 import { dock, sections } from '../data/profile'
 
 const emit = defineEmits<{ close: []; open: [id: string] }>()
 
 const query = ref('')
 const field = ref<HTMLInputElement | null>(null)
+const overlay = ref<HTMLElement | null>(null)
 
 onMounted(() => field.value?.focus())
+
+/** Keeps Tab inside the overlay and returns focus to whatever opened it. */
+useFocusTrap(overlay)
 
 const results = computed(() => {
   const q = query.value.trim().toLowerCase()
@@ -23,7 +28,14 @@ const results = computed(() => {
 </script>
 
 <template>
-  <div class="overlay" @click.self="emit('close')">
+  <div
+    ref="overlay"
+    class="overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Search"
+    @click.self="emit('close')"
+  >
     <div class="panel">
       <label class="field">
         <Glyph name="search" :size="16" :width="2.2" />

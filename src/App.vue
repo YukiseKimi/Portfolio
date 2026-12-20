@@ -44,6 +44,10 @@ const searching = ref(false)
 
 const openSection = computed(() => sections.find((s) => s.id === openId.value) ?? null)
 
+/** True while a modal overlay owns the screen; everything behind it goes inert
+ *  so Tab and assistive technology agree with its `aria-modal`. */
+const overlayOpen = computed(() => openSection.value !== null || searching.value)
+
 /* ── Deep links: /#experience opens that app straight away ──── */
 
 function readHash() {
@@ -116,14 +120,19 @@ watch(openSection, (s) => {
         />
       </Transition>
 
-      <HomeScreen @open="open" @search="searching = true" />
+      <HomeScreen :inert="overlayOpen || undefined" @open="open" @search="searching = true" />
 
       <Transition name="fade">
         <div v-if="openSection" class="scrim" @click="close" />
       </Transition>
 
       <Transition name="rise">
-        <AppSheet v-if="openSection" :section="openSection" @close="close" />
+        <AppSheet
+          v-if="openSection"
+          :section="openSection"
+          :inert="searching || undefined"
+          @close="close"
+        />
       </Transition>
 
       <Transition name="fade">
@@ -132,7 +141,7 @@ watch(openSection, (s) => {
       </DeviceFrame>
     </div>
 
-    <aside class="rail">
+    <aside class="rail" :inert="overlayOpen || undefined">
       <DeviceSwitcher :device="device" @change="device = $event" />
     </aside>
   </div>

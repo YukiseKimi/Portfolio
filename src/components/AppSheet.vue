@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import Glyph from './Glyph.vue'
+import { useFocusTrap } from '../composables/useFocusTrap'
 import type { Section } from '../data/types'
 
 defineProps<{ section: Section }>()
 const emit = defineEmits<{ close: [] }>()
+
+/** Keeps Tab inside the sheet and returns focus to the app icon on close. */
+const sheet = ref<HTMLElement | null>(null)
+useFocusTrap(sheet)
 
 function external(href: string) {
   return href.startsWith('http')
@@ -11,7 +17,7 @@ function external(href: string) {
 </script>
 
 <template>
-  <div class="sheet" role="dialog" aria-modal="true" :aria-label="section.name">
+  <div ref="sheet" class="sheet" role="dialog" aria-modal="true" :aria-label="section.name">
     <span class="grabber" />
 
     <header class="head">
